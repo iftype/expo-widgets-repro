@@ -35,15 +35,18 @@ index f063f35..76da786 100644
        const result = findAndCallOnPress(child as Dictionary);
 diff --git a/node_modules/expo-widgets/ios/Widgets/Toggles.swift b/node_modules/expo-widgets/ios/Widgets/Toggles.swift
 new file mode 100644
-index 0000000..86c18dc
+index 0000000..6149f27
 --- /dev/null
 +++ b/node_modules/expo-widgets/ios/Widgets/Toggles.swift
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,58 @@
 +import SwiftUI
 +import ExpoModulesCore
 +import ExpoUI
 +
-+final class ToggleProps: ExpoUI.ToggleProps {
++final class ToggleProps: UIBaseViewProps {
++  @Field var isOn: Bool?
++  @Field var label: String?
++  @Field var systemImage: String?
 +  @Field var source: String?
 +  @Field var target: String?
 +  @Field var entryIndex: Int?
@@ -76,8 +79,26 @@ index 0000000..86c18dc
 +    }
 +  }
 +}
++
++struct StaticToggleView: ExpoSwiftUI.View {
++  @ObservedObject var props: ToggleProps
++
++  var body: some View {
++    SwiftUI.Toggle(isOn: .constant(props.isOn ?? false)) {
++      if let label = props.label {
++        if let systemImage = props.systemImage {
++          Label(title: { Text(label) }, icon: { Image(systemName: systemImage) })
++        } else {
++          Text(label)
++        }
++      } else {
++        Children()
++      }
++    }
++  }
++}
 diff --git a/node_modules/expo-widgets/ios/Widgets/ViewRenderer.swift b/node_modules/expo-widgets/ios/Widgets/ViewRenderer.swift
-index 68e376f..67bddd1 100644
+index 68e376f..9b72e5d 100644
 --- a/node_modules/expo-widgets/ios/Widgets/ViewRenderer.swift
 +++ b/node_modules/expo-widgets/ios/Widgets/ViewRenderer.swift
 @@ -77,6 +77,17 @@ struct WidgetsViewRenderer {
@@ -93,7 +114,7 @@ index 68e376f..67bddd1 100644
 +          toggleProps.environmentString = environmentString
 +        }
 +      } else {
-+        return renderWithModifiers(ExpoUI.ToggleView.self, ExpoUI.ToggleProps.self, updateProps: updateChildren)
++        return renderWithModifiers(StaticToggleView.self, ToggleProps.self, updateProps: updateChildren)
 +      }
      case "react.fragment":
        return renderWithModifiers(FragmentView.self, FragmentProps.self, updateProps: updateChildren)
